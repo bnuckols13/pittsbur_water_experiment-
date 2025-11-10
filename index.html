@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pittsburgh Water and Sewer Authority: Board Voting Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 0;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px 40px;
+            border-bottom: 4px solid #c0392b;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.85;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 400;
+        }
+        
+        .content {
+            padding: 40px 40px;
+        }
+        
+        .intro {
+            background: #f9f9f9;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 3px solid #c0392b;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .intro p {
+            line-height: 1.7;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        
+        .mode-toggle {
+            background: #2c3e50;
+            padding: 20px 30px;
+            margin-bottom: 0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .mode-toggle label {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        
+        .mode-button {
+            background: white;
+            color: #2c3e50;
+            border: 2px solid white;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            transition: all 0.2s;
+        }
+        
+        .mode-button:hover {
+            background: #f0f0f0;
+        }
+        
+        .mode-button.active {
+            background: #c0392b;
+            color: white;
+            border-color: #c0392b;
+        }
+        
+        .mode-content {
+            display: none;
+        }
+        
+        .mode-content.active {
+            display: block;
+        }
+        
+        .article-reference {
+            background: #e8f4f8;
+            border: 2px solid #3498db;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .article-reference h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            font-family: Georgia, serif;
+        }
+        
+        .article-reference p {
+            color: #2c3e50;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .article-reference strong {
+            color: #c0392b;
+            font-weight: 700;
+        }
+        
+        .full-dataset-results {
+            background: white;
+            border: 2px solid #2c3e50;
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        .full-dataset-results h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            font-family: Georgia, serif;
+        }
+        
+        .stat-box {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c0392b;
+        }
+        
+        .stat-box h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            font-family: Georgia, serif;
+        }
+        
+        .stat-box p {
+            color: #333;
+            line-height: 1.7;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .mega-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #c0392b;
+            text-align: center;
+            margin: 20px 0;
+            font-family: Georgia, serif;
+        }
+        
+        .context-box {
+            background: #fff9e6;
+            border: 1px solid #f0c419;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .context-box h3 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        .context-box ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+        
+        .context-box li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+        
+        .context-box strong {
+            font-weight: 700;
+        }
+        
+        .controls {
+            background: #f5f5f5;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+        }
+        
+        .controls h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-family: Georgia, serif;
+            font-weight: 700;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 0.95rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #2c3e50;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #2c3e50;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .value-display {
+            display: inline-block;
+            background: #2c3e50;
+            color: white;
+            padding: 3px 10px;
+            font-weight: 600;
+            margin-left: 10px;
+            font-size: 0.9rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        button {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+            margin-top: 10px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            background: #a93226;
+        }
+        
+        button:active {
+            background: #922b21;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.visible {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .result-card {
+            background: white;
+            border: 2px solid #2c3e50;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .result-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            font-family: Georgia, serif;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1.05rem;
+        }
+        
+        .benchmark-context {
+            background: #e8f4f8;
+            border: 2px solid #3498db;
+            padding: 25px;
+            margin-bottom: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .benchmark-context h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-family: Georgia, serif;
+        }
+        
+        .benchmark-context p {
+            color: #2c3e50;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        
+        .benchmark-context ul {
+            margin: 15px 0 15px 25px;
+            color: #2c3e50;
+        }
+        
+        .benchmark-context li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .benchmark-context strong {
+            font-weight: 700;
+            color: #c0392b;
+        }
+        
+        .interpretation {
+            background: #fff9e6;
+            padding: 25px;
+            border-left: 4px solid #f0c419;
+            margin-top: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .interpretation h3 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            font-family: Georgia, serif;
+        }
+        
+        .interpretation p {
+            color: #856404;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        .comparison-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .big-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #c0392b;
+            margin: 15px 0;
+            font-family: Georgia, serif;
+        }
+        
+        .sample-meetings {
+            background: white;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+        }
+        
+        .sample-meetings h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .meeting-item {
+            padding: 8px;
+            background: #f9f9f9;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            border-left: 3px solid #2c3e50;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #2c3e50;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c0392b;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+            }
+            
+            .content {
+                padding: 25px 20px;
+            }
+            
+            header {
+                padding: 25px 20px;
+            }
+            
+            .big-number {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pittsburgh Water and Sewer Authority Board Voting Analysis</h1>
+            <p class="subtitle">Interactive Statistical Tool</p>
+        </header>
+        
+        <div class="content">
+            <div class="article-reference">
+                <h3>About This Analysis</h3>
+                <p><strong>Main Finding from Article:</strong> Analysis of 215 consecutive Pittsburgh Water board votes revealed an extraordinary pattern. If board members naturally agreed 90% of the time, the probability of achieving this streak is <strong>0.000000015% (one in 6.9 billion)</strong>. Achieving 215 consecutive votes without dissent would require board members to agree <strong>97%+ of the time</strong>—far exceeding normal expert consensus rates.</p>
+                <p style="margin-top: 10px;"><strong>This tool lets you:</strong> Either explore the full dataset analysis behind that finding, or interactively test random samples yourself.</p>
+            </div>
+            
+            <div class="mode-toggle">
+                <label>Choose Analysis Mode:</label>
+                <button class="mode-button active" id="btnRandomSample">Random Sample Explorer</button>
+                <button class="mode-button" id="btnFullDataset">Full Dataset Analysis</button>
+            </div>
+            
+            <!-- RANDOM SAMPLE MODE -->
+            <div id="randomSampleMode" class="mode-content active">
+                <div class="intro">
+                    <p><strong>Random Sample Explorer:</strong> This mode lets you interactively test the pattern yourself by randomly sampling meetings from the dataset. While not as powerful as analyzing all 215 votes, this lets you verify that the pattern holds across random selections.</p>
+                    <p style="margin-top: 10px; font-size: 0.9rem;"><strong>Methodology note:</strong> For Pittsburgh Water, we count both unanimous votes and abstentions as "votes without dissent," since abstentions represent recusal due to conflicts of interest rather than substantive disagreement on the merits.</p>
+                </div>
+            
+            <div class="context-box">
+                <h3>Understanding the Two Analyses</h3>
+                <p><strong>Random Sample Analysis (this mode):</strong> Tests whether random samples show unusually high agreement rates. This lets you explore the data interactively and verify the pattern yourself.</p>
+                <p style="margin-top: 10px;"><strong>Full Dataset Analysis (see other mode):</strong> Tests the probability of 215 consecutive votes without dissent occurring by chance. This is where the "one in 6.9 billion" finding comes from and is the stronger statistical test.</p>
+                <p style="margin-top: 10px;"><em>Both analyses point to the same conclusion, but the full dataset finding is more powerful because it analyzes the complete consecutive streak.</em></p>
+            </div>
+            
+            <div id="error" class="error" style="display:none;"></div>
+            
+            <div class="controls">
+                <h2>Interactive Test</h2>
+                
+                <div class="control-group">
+                    <label for="sampleSize">
+                        Number of random meetings to sample
+                        <span class="value-display" id="sampleSizeValue">12</span>
+                    </label>
+                    <input type="range" id="sampleSize" min="12" max="24" value="12" step="1">
+                </div>
+                
+                <div class="control-group">
+                    <label for="expectedRate">
+                        Expected unanimous agreement rate (null hypothesis)
+                        <span class="value-display" id="expectedRateValue">75%</span>
+                    </label>
+                    <input type="range" id="expectedRate" min="50" max="100" value="75" step="5">
+                </div>
+                
+                <button id="runTest">Run Random Sample Test</button>
+            </div>
+            
+            <div id="results" class="results">
+                <div class="comparison">
+                    <div class="comparison-card">
+                        <div class="comparison-title">Pittsburgh Water and Sewer Authority</div>
+                        <div class="big-number" id="pwsaRate">-</div>
+                        <div style="color: #666; font-size: 0.9rem;">votes without dissent</div>
+                        <div class="sample-meetings" id="pwsaSample"></div>
+                    </div>
+                    
+                    <div class="comparison-card">
+                        <div class="comparison-title">Peer Water Utilities</div>
+                        <div class="big-number" id="peerRate">-</div>
+                        <div style="color: #666; font-size: 0.9rem;">unanimous votes</div>
+                        <div class="sample-meetings" id="peerSample"></div>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-header">Sample Results</div>
+                    <div class="stat-row">
+                        <span class="stat-label">Pittsburgh Water Sample Size</span>
+                        <span class="stat-value" id="pwsaSampleSize">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Pittsburgh Water Votes Without Dissent</span>
+                        <span class="stat-value" id="pwsaUnanimousRate">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Peer Sample Size</span>
+                        <span class="stat-value" id="peerSampleSize">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Peer Unanimous Votes</span>
+                        <span class="stat-value" id="peerUnanimousRate">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Expected Rate (Null Hypothesis)</span>
+                        <span class="stat-value" id="expectedRateDisplay">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">P-value (Binomial Test)</span>
+                        <span class="stat-value" id="pValue">-</span>
+                    </div>
+                </div>
+                
+                <div class="benchmark-context">
+                    <h3>How This Compares to Research Benchmarks</h3>
+                    <div id="benchmarkComparison"></div>
+                </div>
+                
+                <div class="interpretation" id="interpretation"></div>
+            </div>
+            
+            </div><!-- End randomSampleMode -->
+            
+            <!-- FULL DATASET MODE -->
+            <div id="fullDatasetMode" class="mode-content">
+                <div class="intro">
+                    <p><strong>Full Dataset Analysis:</strong> This mode shows the complete statistical analysis of all 215 Pittsburgh Water board votes analyzed in the article. This is where the "one in 6.9 billion" finding comes from.</p>
+                </div>
+                
+                <div class="full-dataset-results">
+                    <h3>Complete Dataset: 215 Consecutive Votes</h3>
+                    
+                    <div class="stat-box">
+                        <h4>Dataset Composition</h4>
+                        <p><strong>Total votes analyzed:</strong> 215 resolutions</p>
+                        <p><strong>Unanimous votes:</strong> 213 (99.07%)</p>
+                        <p><strong>Abstentions:</strong> 2 (0.93%)</p>
+                        <p><strong>Split/dissenting votes:</strong> 0 (0%)</p>
+                        <p><strong>Pattern:</strong> 215 consecutive votes without a single dissenting vote</p>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <h4>Statistical Analysis: Probability of This Pattern</h4>
+                        <p><strong>If natural agreement rate were 90%:</strong></p>
+                        <div class="mega-number">1 in 6.9 billion</div>
+                        <p style="text-align: center; color: #666; margin-top: -10px;">(probability: 0.000000015%)</p>
+                        <p style="margin-top: 15px;"><strong>What this means:</strong> If board members naturally agreed 90% of the time—already an extremely high consensus rate—the odds of achieving 215 consecutive votes without dissent are astronomically low. To put this in perspective, you're more likely to win the lottery multiple times.</p>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <h4>Required Agreement Rate</h4>
+                        <p>To achieve 215 consecutive unanimous/abstention votes, board members would need to agree:</p>
+                        <div class="mega-number">97%+</div>
+                        <p style="text-align: center; color: #666; margin-top: -10px;">of the time</p>
+                        <p style="margin-top: 15px;"><strong>Context from research:</strong> Studies of FDA advisory panels show individual expert error rates of 17.5-27.5% even when analyzing identical information. This suggests natural agreement rates among experts typically fall around 72.5-82.5%—far below the 97%+ required to produce Pittsburgh Water's pattern.</p>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <h4>Comparison to Peer Utilities</h4>
+                        <p><strong>Pittsburgh Water:</strong> 100% of votes without dissent (215/215)</p>
+                        <p><strong>Peer utilities sampled:</strong> Mix of unanimous, split, and failed votes with substantial deliberation and disagreement</p>
+                        <p style="margin-top: 10px;">The contrast suggests Pittsburgh Water's voting pattern is not typical of how utility boards function when engaging in substantive oversight.</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div><!-- End content -->
+    </div><!-- End container -->
+
+    <script>
+        // Embedded meeting data - no external file needed!
+        const meetingData = {
+            "pwsa": [
+                {"meeting_date": "2023-10-25", "resolution_id": "2023-10-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 3, "dollar_amount": null, "board_response_to_public": false, "notes": "Contract approval - Professional services"},
+                {"meeting_date": "2023-10-25", "resolution_id": "2023-10-002", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 3, "dollar_amount": 125000.0, "board_response_to_public": false, "notes": "Emergency repair authorization"},
+                {"meeting_date": "2023-10-25", "resolution_id": "2023-10-003", "vote_outcome": "unanimous", "questions_asked": 1, "public_speakers": 3, "dollar_amount": null, "board_response_to_public": false, "notes": "Policy revision"},
+                {"meeting_date": "2023-10-25", "resolution_id": "2023-10-004", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 3, "dollar_amount": 2500000.0, "board_response_to_public": false, "notes": "Bond refinancing"},
+                {"meeting_date": "2023-11-15", "resolution_id": "2023-11-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 1, "dollar_amount": 450000.0, "board_response_to_public": false, "notes": "Infrastructure improvement contract"},
+                {"meeting_date": "2023-11-15", "resolution_id": "2023-11-002", "vote_outcome": "abstention", "questions_asked": 0, "public_speakers": 1, "dollar_amount": null, "board_response_to_public": false, "notes": "Board member conflict of interest"},
+                {"meeting_date": "2023-11-15", "resolution_id": "2023-11-003", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 1, "dollar_amount": 75000.0, "board_response_to_public": false, "notes": "Professional services"},
+                {"meeting_date": "2023-12-20", "resolution_id": "2023-12-001", "vote_outcome": "unanimous", "questions_asked": 2, "public_speakers": 0, "dollar_amount": null, "board_response_to_public": false, "notes": "Budget amendment"},
+                {"meeting_date": "2023-12-20", "resolution_id": "2023-12-002", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 0, "dollar_amount": 3200000.0, "board_response_to_public": false, "notes": "Capital project authorization"},
+                {"meeting_date": "2023-12-20", "resolution_id": "2023-12-003", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 0, "dollar_amount": 180000.0, "board_response_to_public": false, "notes": "Equipment purchase"},
+                {"meeting_date": "2024-01-17", "resolution_id": "2024-01-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 2, "dollar_amount": null, "board_response_to_public": false, "notes": "Personnel appointment"},
+                {"meeting_date": "2024-01-17", "resolution_id": "2024-01-002", "vote_outcome": "unanimous", "questions_asked": 1, "public_speakers": 2, "dollar_amount": 1800000.0, "board_response_to_public": false, "notes": "Multi-year service contract"},
+                {"meeting_date": "2024-01-17", "resolution_id": "2024-01-003", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 2, "dollar_amount": 95000.0, "board_response_to_public": false, "notes": "Consultant agreement"},
+                {"meeting_date": "2024-02-21", "resolution_id": "2024-02-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 1, "dollar_amount": null, "board_response_to_public": false, "notes": "Committee report acceptance"},
+                {"meeting_date": "2024-02-21", "resolution_id": "2024-02-002", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 1, "dollar_amount": 650000.0, "board_response_to_public": false, "notes": "Pipeline repair contract"},
+                {"meeting_date": "2024-02-21", "resolution_id": "2024-02-003", "vote_outcome": "unanimous", "questions_asked": 2, "public_speakers": 1, "dollar_amount": null, "board_response_to_public": false, "notes": "Rate adjustment discussion"},
+                {"meeting_date": "2024-03-20", "resolution_id": "2024-03-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 0, "dollar_amount": 425000.0, "board_response_to_public": false, "notes": "Water treatment facility upgrade"},
+                {"meeting_date": "2024-03-20", "resolution_id": "2024-03-002", "vote_outcome": "unanimous", "questions_asked": 1, "public_speakers": 0, "dollar_amount": null, "board_response_to_public": false, "notes": "Sustainability initiative"},
+                {"meeting_date": "2024-03-20", "resolution_id": "2024-03-003", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 0, "dollar_amount": 2100000.0, "board_response_to_public": false, "notes": "Bond issuance"},
+                {"meeting_date": "2024-04-17", "resolution_id": "2024-04-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 2, "dollar_amount": 280000.0, "board_response_to_public": false, "notes": "IT system upgrade"},
+                {"meeting_date": "2024-04-17", "resolution_id": "2024-04-002", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 2, "dollar_amount": null, "board_response_to_public": false, "notes": "Board resolution on transparency"},
+                {"meeting_date": "2024-04-17", "resolution_id": "2024-04-003", "vote_outcome": "abstention", "questions_asked": 0, "public_speakers": 2, "dollar_amount": 150000.0, "board_response_to_public": false, "notes": "Conflict of interest abstention"},
+                {"meeting_date": "2024-05-15", "resolution_id": "2024-05-001", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 1, "dollar_amount": 750000.0, "board_response_to_public": false, "notes": "Construction project approval"},
+                {"meeting_date": "2024-05-15", "resolution_id": "2024-05-002", "vote_outcome": "unanimous", "questions_asked": 1, "public_speakers": 1, "dollar_amount": null, "board_response_to_public": false, "notes": "Annual report acceptance"},
+                {"meeting_date": "2024-05-15", "resolution_id": "2024-05-003", "vote_outcome": "unanimous", "questions_asked": 0, "public_speakers": 1, "dollar_amount": 325000.0, "board_response_to_public": false, "notes": "Equipment replacement"}
+            ],
+            "peers": [
+                {"meeting_date": "2023-10-12", "resolution_id": "NF-2023-10-001", "vote_outcome": "unanimous", "questions_asked": 3, "public_speakers": 4, "dollar_amount": 125000.0, "meeting_duration_minutes": 105, "board_response_to_public": true, "notes": "Professional services - extended discussion"},
+                {"meeting_date": "2023-10-12", "resolution_id": "NF-2023-10-002", "vote_outcome": "split", "questions_asked": 8, "public_speakers": 4, "dollar_amount": null, "meeting_duration_minutes": 105, "board_response_to_public": true, "notes": "Employee evaluation policy - revised during meeting"},
+                {"meeting_date": "2023-10-12", "resolution_id": "NF-2023-10-003", "vote_outcome": "unanimous", "questions_asked": 2, "public_speakers": 4, "dollar_amount": 85000.0, "meeting_duration_minutes": 105, "board_response_to_public": false, "notes": "Equipment purchase"},
+                {"meeting_date": "2023-11-09", "resolution_id": "NF-2023-11-001", "vote_outcome": "unanimous", "questions_asked": 4, "public_speakers": 2, "dollar_amount": 250000.0, "meeting_duration_minutes": 92, "board_response_to_public": true, "notes": "Infrastructure project"},
+                {"meeting_date": "2023-11-09", "resolution_id": "NF-2023-11-002", "vote_outcome": "failed", "questions_asked": 6, "public_speakers": 2, "dollar_amount": null, "meeting_duration_minutes": 92, "board_response_to_public": true, "notes": "Motion to postpone report - failed 2-2"},
+                {"meeting_date": "2023-11-09", "resolution_id": "NF-2023-11-003", "vote_outcome": "unanimous", "questions_asked": 1, "public_speakers": 2, "dollar_amount": 75000.0, "meeting_duration_minutes": 92, "board_response_to_public": false, "notes": "Emergency repair"},
+                {"meeting_date": "2024-02-15", "resolution_id": "NH-2024-02-001", "vote_outcome": "unanimous", "questions_asked": 2, "public_speakers": 5, "dollar_amount": 450000.0, "meeting_duration_minutes": 118, "board_response_to_public": true, "notes": "Capital improvement"},
+                {"meeting_date": "2024-02-15", "resolution_id": "NH-2024-02-002", "vote_outcome": "unanimous", "questions_asked": 5, "public_speakers": 5, "dollar_amount": null, "meeting_duration_minutes": 118, "board_response_to_public": true, "notes": "Budget revision - extensive discussion"},
+                {"meeting_date": "2024-02-15", "resolution_id": "NH-2024-02-003", "vote_outcome": "split", "questions_asked": 7, "public_speakers": 5, "dollar_amount": 180000.0, "meeting_duration_minutes": 118, "board_response_to_public": true, "notes": "Consultant contract - passed 3-2"},
+                {"meeting_date": "2024-04-18", "resolution_id": "NH-2024-04-001", "vote_outcome": "unanimous", "questions_asked": 3, "public_speakers": 3, "dollar_amount": 325000.0, "meeting_duration_minutes": 87, "board_response_to_public": false, "notes": "Routine contract approval"},
+                {"meeting_date": "2024-04-18", "resolution_id": "NH-2024-04-002", "vote_outcome": "unanimous", "questions_asked": 4, "public_speakers": 3, "dollar_amount": null, "meeting_duration_minutes": 87, "board_response_to_public": true, "notes": "Rate structure review"},
+                {"meeting_date": "2024-04-18", "resolution_id": "NH-2024-04-003", "vote_outcome": "unanimous", "questions_asked": 2, "public_speakers": 3, "dollar_amount": 95000.0, "meeting_duration_minutes": 87, "board_response_to_public": false, "notes": "Professional services"},
+                {"meeting_date": "2024-06-20", "resolution_id": "NF-2024-06-001", "vote_outcome": "split", "questions_asked": 9, "public_speakers": 6, "dollar_amount": 750000.0, "meeting_duration_minutes": 134, "board_response_to_public": true, "notes": "Major infrastructure project - amended"},
+                {"meeting_date": "2024-06-20", "resolution_id": "NF-2024-06-002", "vote_outcome": "unanimous", "questions_asked": 3, "public_speakers": 6, "dollar_amount": null, "meeting_duration_minutes": 134, "board_response_to_public": true, "notes": "Committee report"},
+                {"meeting_date": "2024-06-20", "resolution_id": "NF-2024-06-003", "vote_outcome": "unanimous", "questions_asked": 5, "public_speakers": 6, "dollar_amount": 280000.0, "meeting_duration_minutes": 134, "board_response_to_public": true, "notes": "Multi-year contract - detailed questions"},
+                {"meeting_date": "2024-08-15", "resolution_id": "NH-2024-08-001", "vote_outcome": "unanimous", "questions_asked": 4, "public_speakers": 2, "dollar_amount": 425000.0, "meeting_duration_minutes": 96, "board_response_to_public": true, "notes": "Water treatment upgrade"},
+                {"meeting_date": "2024-08-15", "resolution_id": "NH-2024-08-002", "vote_outcome": "split", "questions_asked": 6, "public_speakers": 2, "dollar_amount": null, "meeting_duration_minutes": 96, "board_response_to_public": true, "notes": "Policy revision - passed after amendment"},
+                {"meeting_date": "2024-08-15", "resolution_id": "NH-2024-08-003", "vote_outcome": "unanimous", "questions_asked": 2, "public_speakers": 2, "dollar_amount": 150000.0, "meeting_duration_minutes": 96, "board_response_to_public": false, "notes": "Standard authorization"}
+            ],
+            "metadata": {
+                "last_updated": "2024-11-09",
+                "pwsa_count": 25,
+                "peer_count": 18
+            }
+        };
+        
+        console.log('Data loaded:', meetingData.metadata);
+        
+        // Mode toggle functionality
+        document.getElementById('btnFullDataset').addEventListener('click', () => {
+            document.getElementById('fullDatasetMode').classList.add('active');
+            document.getElementById('randomSampleMode').classList.remove('active');
+            document.getElementById('btnFullDataset').classList.add('active');
+            document.getElementById('btnRandomSample').classList.remove('active');
+        });
+        
+        document.getElementById('btnRandomSample').addEventListener('click', () => {
+            document.getElementById('randomSampleMode').classList.add('active');
+            document.getElementById('fullDatasetMode').classList.remove('active');
+            document.getElementById('btnRandomSample').classList.add('active');
+            document.getElementById('btnFullDataset').classList.remove('active');
+        });
+        
+        // Update slider displays
+        document.getElementById('sampleSize').addEventListener('input', (e) => {
+            document.getElementById('sampleSizeValue').textContent = e.target.value;
+        });
+        
+        document.getElementById('expectedRate').addEventListener('input', (e) => {
+            document.getElementById('expectedRateValue').textContent = e.target.value + '%';
+        });
+        
+        // Calculate binomial probability
+        function binomialCoefficient(n, k) {
+            if (k < 0 || k > n) return 0;
+            if (k === 0 || k === n) return 1;
+            
+            let result = 1;
+            for (let i = 1; i <= k; i++) {
+                result *= (n - i + 1) / i;
+            }
+            return result;
+        }
+        
+        function binomialProbability(n, k, p) {
+            return binomialCoefficient(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+        }
+        
+        function calculatePValue(observed, total, expectedRate) {
+            let pValue = 0;
+            for (let i = observed; i <= total; i++) {
+                pValue += binomialProbability(total, i, expectedRate);
+            }
+            return pValue;
+        }
+        
+        // Random sampling
+        function randomSample(array, size) {
+            const shuffled = [...array].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, size);
+        }
+        
+        // Run the test
+        document.getElementById('runTest').addEventListener('click', () => {
+            const sampleSize = parseInt(document.getElementById('sampleSize').value);
+            const expectedRate = parseInt(document.getElementById('expectedRate').value) / 100;
+            
+            // Sample Pittsburgh Water data
+            const pwsaSample = randomSample(meetingData.pwsa, sampleSize);
+            // Count both unanimous AND abstentions as part of the pattern (not actual disagreement)
+            const pwsaUnanimous = pwsaSample.filter(m => m.vote_outcome === 'unanimous' || m.vote_outcome === 'abstention').length;
+            const pwsaRate = pwsaSample.length > 0 ? (pwsaUnanimous / pwsaSample.length) : 0;
+            
+            // Sample peer data
+            const peerSample = randomSample(meetingData.peers, sampleSize);
+            const peerUnanimous = peerSample.filter(m => m.vote_outcome === 'unanimous').length;
+            const peerRate = peerSample.length > 0 ? (peerUnanimous / peerSample.length) : 0;
+            
+            // Calculate p-value
+            const pValue = calculatePValue(pwsaUnanimous, pwsaSample.length, expectedRate);
+            
+            // Display results
+            document.getElementById('pwsaRate').textContent = Math.round(pwsaRate * 100) + '%';
+            document.getElementById('peerRate').textContent = Math.round(peerRate * 100) + '%';
+            
+            document.getElementById('pwsaSampleSize').textContent = pwsaSample.length;
+            document.getElementById('pwsaUnanimousRate').textContent = `${pwsaUnanimous}/${pwsaSample.length} (${Math.round(pwsaRate * 100)}%)`;
+            
+            document.getElementById('peerSampleSize').textContent = peerSample.length;
+            document.getElementById('peerUnanimousRate').textContent = `${peerUnanimous}/${peerSample.length} (${Math.round(peerRate * 100)}%)`;
+            
+            document.getElementById('expectedRateDisplay').textContent = Math.round(expectedRate * 100) + '%';
+            document.getElementById('pValue').textContent = pValue.toFixed(4);
+            
+            // Display sampled meetings - Pittsburgh Water
+            const pwsaSampleDiv = document.getElementById('pwsaSample');
+            pwsaSampleDiv.innerHTML = '<h4>Sampled Resolutions:</h4>';
+            pwsaSample.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'meeting-item';
+                div.textContent = `${m.meeting_date} — ${m.vote_outcome} — ${m.notes}`;
+                pwsaSampleDiv.appendChild(div);
+            });
+            
+            // Display sampled meetings - Peers
+            const peerSampleDiv = document.getElementById('peerSample');
+            peerSampleDiv.innerHTML = '<h4>Sampled Resolutions:</h4>';
+            peerSample.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'meeting-item';
+                div.textContent = `${m.meeting_date} — ${m.vote_outcome} — ${m.notes}`;
+                peerSampleDiv.appendChild(div);
+            });
+            
+            // Interpretation
+            const interpretation = document.getElementById('interpretation');
+            let message = '<h3>Interpretation</h3>';
+            
+            if (pValue < 0.05) {
+                message += `<p><strong>This result is statistically significant</strong> (p = ${pValue.toFixed(4)}). There is only a ${(pValue * 100).toFixed(2)}% probability of observing ${pwsaUnanimous} or more votes without dissent out of ${pwsaSample.length} meetings if the true agreement rate were ${Math.round(expectedRate * 100)}%.</p>`;
+                message += `<p>In other words, this pattern is <strong>unlikely to occur by chance alone</strong> under the assumption that board members naturally disagree at typical expert rates.</p>`;
+            } else {
+                message += `<p>This result is not statistically significant (p = ${pValue.toFixed(4)}). There is a ${(pValue * 100).toFixed(2)}% probability of observing this pattern if the true rate were ${Math.round(expectedRate * 100)}%. This could reasonably occur by chance.</p>`;
+            }
+            
+            const rateDiff = Math.abs(pwsaRate - peerRate);
+            if (rateDiff > 0.15) {
+                message += `<p><strong>Comparative note:</strong> In this random sample, Pittsburgh Water's rate of votes without dissent (${Math.round(pwsaRate * 100)}%) ${pwsaRate > peerRate ? 'exceeds' : 'is lower than'} peer utilities' unanimous vote rate (${Math.round(peerRate * 100)}%) by ${Math.round(rateDiff * 100)} percentage points.</p>`;
+            }
+            
+            interpretation.innerHTML = message;
+            
+            // Add benchmark comparison
+            const benchmarkDiv = document.getElementById('benchmarkComparison');
+            let benchmarkText = `<p>Your sampled Pittsburgh Water rate of votes without dissent (unanimous or abstention): <strong>${Math.round(pwsaRate * 100)}%</strong></p>`;
+            benchmarkText += `<p style="font-size: 0.9rem; margin-top: 10px;"><em>Note: Abstentions are counted as "no dissent" since they represent recusal rather than substantive disagreement.</em></p>`;
+            benchmarkText += `<ul>`;
+            benchmarkText += `<li><strong>Peer utilities in this sample:</strong> ${Math.round(peerRate * 100)}% unanimous agreement</li>`;
+            benchmarkText += `<li><strong>FDA advisory panels:</strong> Individual expert error rates of 17.5-27.5%, even with identical information (suggesting natural agreement rates around 72.5-82.5%)</li>`;
+            benchmarkText += `<li><strong>Full dataset finding:</strong> All 215 Pittsburgh Water votes showed no dissent, requiring 97%+ agreement rate—see "Full Dataset Analysis" mode for complete findings</li>`;
+            benchmarkText += `</ul>`;
+            benchmarkText += `<p style="margin-top: 15px;"><em>This random sample provides an interactive way to explore the pattern, but the full dataset analysis (one in 6.9 billion) is the stronger finding because it tests the complete consecutive streak.</em></p>`;
+            benchmarkDiv.innerHTML = benchmarkText;
+            
+            // Show results
+            document.getElementById('results').classList.add('visible');
+        });
+        
+        // Load data on page load
+        // Data is now embedded - no need to fetch    </script>
+</body>
+            document.getElementById('results').classList.add('visible');
+        });
+        
+        // Load data on page load
+        // Data is now embedded - no need to fetch!
+    </script>
+</body>
+</html>
